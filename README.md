@@ -30,6 +30,8 @@ If you are weighing the paper's claims, seven questions it left open now have to
 
 Every model result here comes from drawn synthetic frames and eleven logged decisions. Those numbers prove the pipeline works end to end. They say nothing yet about the method. The ArduSub path has run over real MAVLink against a fake vehicle, not a physics simulator and not a tank. Nothing here has touched water. Not yet.
 
+The one set of numbers that is real hardware: on a Jetson AGX Orin the 7B executor answers in about 3.6 seconds and the 3B in 1.5, steady over a 20 minute soak at 64 °C, and the loop keeps running with the network cut. See `docs/results_jetson_2026-12-05.md`.
+
 ### Why it still matters
 
 The paper's evidence is five trials per task against a baseline that only ever ran in simulation. The distance between "it worked once in a tank" and "this is a usable method" is measured in exactly the currency this repository produces: repeatable runs, cheap to make, with numbers attached. One camera run converts every synthetic result above into a real one using the same commands. That is a smaller step than the one already taken.
