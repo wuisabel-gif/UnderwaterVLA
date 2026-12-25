@@ -1,0 +1,13 @@
+[
+ "Here is the loop running closed. The tank is a toy simulation with drawn frames.",
+ [
+  "The model is real: a 7B vision language model on a Jetson Orin, the computer that rides inside the vehicle.",
+  "The model is real: a seven B vision language model on a Jetson Orin, the computer that rides inside the vehicle."
+ ],
+ "It sees the camera view on the left. It never sees the map.",
+ "It heads the right way and slows down.",
+ "Then it stops in front of the middle pillar, the obstacle, and reports the task complete.",
+ "The far pillar is still almost five metres away.",
+ "We ran it three times. It never reached the goal.",
+ "That is why we built this. The failure is now visible, and repeatable."
+]
