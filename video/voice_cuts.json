@@ -1,0 +1,46 @@
+{
+"hook": [
+ ["This is the code released with a paper on steering an underwater robot with a language model.", [[0.60, 6.60]]],
+ ["It takes a screenshot of the desktop, prints every move instead of sending it, and waits for someone to press Enter.", [[6.80, 15.02]]],
+ ["Over two months, I turned it into something you can run and test.", [[15.72, 19.95]]]],
+"idea": [
+ ["The idea is very simple.", [[20.32, 22.45]]],
+ ["Give a vision language model a camera frame and a sentence, such as: go to the farthest pillar.", [[24.86, 32.24]]],
+ ["A big model in the cloud plans once.", [[36.26, 39.12]]],
+ ["A small model on the vehicle picks one move at every step, and the controller turns that move into thrust.", [[39.90, 46.76]]]],
+"built": [
+ ["I swapped the screenshot for a real camera source, removed the keypress, and connected the loop to ArduSub, the autopilot real underwater vehicles use.", [[47.84, 56.44], [61.76, 64.98]]],
+ ["That exposed faults the paper couldn't show.", [[66.36, 69.90]]],
+ ["Forward thrust went to the vertical thrusters.", "out/voice_patches/vertical_thrusters.wav"],
+ ["A safety check stopped the vehicle at the surface, so it could never dive.", [[78.30, 81.24], [83.78, 85.34]]],
+ ["And the controller delivered about a sixth of the speed it was asked for.", [[86.50, 91.58]]]],
+"demo": [
+ ["Here is the loop running closed. The tank is a toy simulation with drawn frames.", [[92.64, 94.64], [95.18, 98.92]]],
+ ["The model is real: a 7B vision language model on the Jetson Orin,", [[99.52, 100.82], [104.64, 108.92]]],
+ ["the computer that rides inside the vehicle.", [[109.14, 111.52]]],
+ ["It sees the camera view on the left. It never sees the map.", [[112.06, 114.34], [114.80, 116.18]]],
+ ["It heads the right way and slows down.", [[116.40, 119.42]]],
+ ["Then it stops in front of the middle pillar, the obstacle, and reports the task complete.", [[123.26, 129.05]]],
+ ["The far pillar is still almost five meters away.", [[129.66, 133.34]]],
+ ["I ran it three times. It never reached the goal.", [[133.56, 137.34]]],
+ ["That's why I built this. The failure is now visible and repeatable.", [[137.40, 141.98]]]],
+"jetson": [
+ ["Can the model run on the vehicle itself?", [[143.00, 145.12]]],
+ ["On the Jetson Orin, the 7B model takes three and a half seconds per decision. The smaller 3B takes one and a half.", [[145.60, 151.02], [151.50, 154.02]]],
+ ["Over a twenty minute soak, 319 decisions, the timing never drifted and the chip stayed at 64 degrees.", [[162.54, 166.70], [166.88, 171.06]]],
+ ["With the network unplugged, the cloud planner fails, and the vehicle's own model keeps going.", [[171.18, 173.18], [177.38, 179.02], [181.12, 183.40]]]],
+"findings": [
+ ["I also asked questions the paper did not.", [[183.95, 187.04]]],
+ ["Without a plan, the model thrashes back and forth.", [[187.28, 188.52], [193.28, 195.44]]],
+ ["But a generic plan with no task detail did as well as the real one.", [[195.72, 200.38]]],
+ ["A short memory of past moves stops the thrashing. A long one brings it back.", [[200.56, 204.26], [204.70, 206.50]]],
+ ["And the model's own confidence score tells you nothing.", [[206.72, 210.02]]]],
+"limits": [
+ ["Now, the limits.", [[210.20, 211.96]]],
+ ["Those findings come from drawn frames and eleven decisions. They show the pipeline works. They do not prove the method.", [[217.38, 221.46], [221.90, 227.00]]],
+ ["Nothing here has been in the water.", [[227.75, 229.88]]],
+ ["One run with a real camera turns each of them into real results, using the same commands.", [[230.32, 237.74]]]],
+"outro": [
+ ["The code, the tests, and the open questions are all public.", [[238.42, 242.42]]],
+ ["The link is in the description. Thank you.", [[242.56, 244.80], [245.03, 245.70]]]]
+}

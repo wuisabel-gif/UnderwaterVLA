@@ -167,7 +167,7 @@ def s_idea(img, d, t, T, ctx):
     text(d, (290, 345), '"go to the farthest pillar"', font("m", 27), YEL, a, PANEL, "mm")
     arrow(d, (480, 380), (xs[1] - 14, y + 30), a)
     a = appear(t, T * 0.62)
-    panel(d, (xs[1] - 40, y + 240, xs[2] + bw - 100, y + 320), a, fill=(6, 12, 18))
+    panel(d, (xs[1] - 40, y + 240, xs[2] + bw - 60, y + 320), a, fill=(6, 12, 18))
     text(d, (xs[1] - 10, y + 264), '{"direction": "forward", "speed": "medium"}', font("mono", 28), TEAL, a, (6, 12, 18))
 
 
@@ -180,7 +180,7 @@ def _rows(d, t, T, x, y0, rows, draw_mark, start, width, step=86, size=34):
 
 
 def s_built(img, d, t, T, ctx):
-    heading(d, t, "What changed, and what we found")
+    heading(d, t, "What changed, and what I found")
     text(d, (110, 220), "Before  /  now", font("b", 36), TEAL, appear(t, 0.6))
     rows = [("desktop screenshot", "camera or video stream"), ("press Enter after every move", "runs unattended"),
             ("prints the move", "drives the ArduSub autopilot")]
@@ -256,6 +256,8 @@ def s_jetson(img, d, t, T, ctx):
     x0, scale = 560, 150
     for i, (n, v, c) in enumerate(bars):
         a = appear(t, 0.9 + i * T * 0.1)
+        if a <= 0.01:
+            continue
         y = 270 + i * 96
         text(d, (x0 - 24, y + 30), n, font("m", 30), INK, a, anchor="rm")
         w = min(v * scale, 760) * ease((t - 1.0 - i * T * 0.1) / 0.8)
@@ -278,6 +280,8 @@ def s_jetson(img, d, t, T, ctx):
 
 def _card(d, t, st, box, title, bars, vmax, note):
     a = appear(t, st)
+    if a <= 0.01:
+        return
     panel(d, box, a)
     x0, y0, x1, y1 = box
     text(d, (x0 + 30, y0 + 24), title, font("b", 33), INK, a, PANEL)
@@ -329,14 +333,14 @@ def scenes(demo_lines):
         ("hook", s_hook, [
             "This is the code released with a paper on steering an underwater robot with a language model.",
             "It takes a screenshot of the desktop, prints each move instead of sending it, and waits for someone to press Enter.",
-            "Over two months we turned it into something you can run and test."]),
+            "Over two months I turned it into something you can run and test."]),
         ("idea", s_idea, [
             "The idea is simple.",
             "Give a vision language model a camera frame and a sentence, such as: go to the farthest pillar.",
             "A big model in the cloud plans once.",
             "A small model on the vehicle picks one move at every step, and a controller turns that move into thrust."]),
         ("built", s_built, [
-            "We swapped the screenshot for a real camera source, removed the keypress, and connected the loop to ArduSub, the autopilot real underwater vehicles use.",
+            "I swapped the screenshot for a real camera source, removed the keypress, and connected the loop to ArduSub, the autopilot real underwater vehicles use.",
             "That exposed faults the paper could not show.",
             "Forward thrust went to the vertical thrusters.",
             "A safety check stopped the vehicle at the surface, so it could never dive.",
@@ -350,7 +354,7 @@ def scenes(demo_lines):
              "Over a twenty minute soak, three hundred and nineteen decisions, the timing never drifted and the chip stayed at sixty four degrees."),
             "With the network unplugged, the cloud planner fails and the vehicle's own model keeps going."]),
         ("findings", s_findings, [
-            "We also asked questions the paper did not.",
+            "I also asked questions the paper did not.",
             "Without a plan, the model thrashes back and forth.",
             "But a generic plan with no task detail did as well as the real one.",
             "A short memory of past moves stops the thrashing. A long one brings it back.",
@@ -364,6 +368,16 @@ def scenes(demo_lines):
             "The code, the tests, and the open questions are all public.",
             "The link is in the description."]),
     ]
+
+
+class Recorder:
+    """Stands in for an Image and its ImageDraw, noting each call instead of drawing it."""
+
+    def __init__(self):
+        self.calls = []
+
+    def __getattr__(self, name):
+        return lambda *args, **kw: self.calls.append((name, repr(args), repr(kw)))
 
 
 def run(cmd):
@@ -389,6 +403,8 @@ def main(argv=None):
     p.add_argument("--out", required=True)
     p.add_argument("--demo-narration", help="JSON file with a list of sentences for the demo scene")
     p.add_argument("--only", help="render only this scene id (for previews)")
+    p.add_argument("--voice", help="JSON {scene: [{caption, wav}]} of recorded lines to use instead of `say`; it sets captions and timing")
+    p.add_argument("--assemble", action="store_true", help="join scenes already rendered with --only instead of drawing them")
     p.add_argument("--stills", help="directory to write one still per scene instead of a video")
     a = p.parse_args(argv)
     work = os.path.join(os.path.dirname(os.path.abspath(a.out)), "work")
@@ -407,13 +423,18 @@ def main(argv=None):
     for y in range(H):
         gd.line([(0, y), (W, y)], fill=mix((12, 34, 52), y / H))
 
+    voice = json.load(open(a.voice, encoding="utf-8")) if a.voice else None
     plan, srt, clock = [], [], 0.0
     for sid, fn, sents in scenes(demo_lines):
         if a.only and sid != a.only:
             continue
         sents = [s if isinstance(s, tuple) else (s, s) for s in sents]
         durs, parts = [], []
-        for i, (_, spoken) in enumerate(sents):
+        if voice:
+            sents = [(ln["caption"], None) for ln in voice[sid]]
+            parts = [os.path.join(os.path.dirname(os.path.abspath(a.voice)), ln["wav"]) for ln in voice[sid]]
+            durs = [duration(w) + 0.30 for w in parts]
+        for i, (_, spoken) in enumerate([] if voice else sents):
             aiff = os.path.join(work, f"{sid}_{i}.aiff")
             run(["say", "-v", VOICE, "-r", str(RATE), "-o", aiff, spoken])
             durs.append(duration(aiff) + 0.28)
@@ -451,6 +472,12 @@ def main(argv=None):
             img = Image.blend(Image.new("RGB", (W, H), BG), img, fade)
         return img
 
+    def signature(fn, sents, durs, t, T):
+        """Everything a scene would draw at time t, without rasterising it."""
+        rec = Recorder()
+        fn(rec, rec, t, T, ctx)
+        return rec.calls, caption_at(sents, durs, t)
+
     if a.stills:
         os.makedirs(a.stills, exist_ok=True)
         for sid, fn, sents, durs, T, _ in plan:
@@ -459,17 +486,33 @@ def main(argv=None):
         print("stills written:", a.stills)
         return 0
 
-    silent = os.path.join(work, "silent.mp4")
-    enc = subprocess.Popen(["ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                            "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", silent],
-                           stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for sid, fn, sents, durs, T, _ in plan:
+    for sid, fn, sents, durs, T, _ in [] if a.assemble else plan:
+        # One file per scene, so a change to one line only re-renders that scene.
+        # Skipping redraws of unchanged frames is what makes this quick: most scenes are static once built.
+        enc = subprocess.Popen(["ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                                "-c:v", "h264_videotoolbox", "-b:v", "8M", "-pix_fmt", "yuv420p", os.path.join(work, f"{sid}.mp4")],
+                               stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        last, buf, drawn = None, None, 0
         n = int(round(T * FPS))
         for i in range(n):
-            enc.stdin.write(frame(fn, sents, durs, i / FPS, T).tobytes())
-        print(f"scene {sid}: {T:.1f}s", flush=True)
-    enc.stdin.close()
-    enc.wait()
+            t = i / FPS
+            fading = t < 0.4 or t > T - 0.4
+            key = None if fading or fn is s_demo else signature(fn, sents, durs, t, T)
+            if key is None or key != last:
+                buf, drawn = frame(fn, sents, durs, t, T).tobytes(), drawn + 1
+            last = key
+            enc.stdin.write(buf)
+        enc.stdin.close()
+        if enc.wait():
+            raise RuntimeError(f"ffmpeg failed on scene {sid}")
+        print(f"scene {sid}: {T:.1f}s, drew {drawn} of {n} frames", flush=True)
+    if a.only:
+        return 0
+    silent = os.path.join(work, "silent.mp4")
+    with open(os.path.join(work, "video.txt"), "w") as f:
+        for sid, *_ in plan:
+            f.write(f"file '{os.path.join(work, sid)}.mp4'\n")
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", os.path.join(work, "video.txt"), "-c", "copy", silent])
     lst = os.path.join(work, "audio.txt")
     with open(lst, "w") as f:
         for *_, wav in plan:

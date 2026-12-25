@@ -1,140 +1,144 @@
 1
-00:00:00,350 --> 00:00:05,219
+00:00:00,350 --> 00:00:06,540
 This is the code released with a paper on steering an underwater robot with a language model.
 
 2
-00:00:05,319 --> 00:00:11,695
-It takes a screenshot of the desktop, prints each move instead of sending it, and waits for someone to press Enter.
+00:00:06,640 --> 00:00:15,080
+It takes a screenshot of the desktop, prints every move instead of sending it, and waits for someone to press Enter.
 
 3
-00:00:11,795 --> 00:00:15,185
-Over two months we turned it into something you can run and test.
+00:00:15,180 --> 00:00:19,570
+Over two months, I turned it into something you can run and test.
 
 4
-00:00:16,635 --> 00:00:18,021
-The idea is simple.
+00:00:21,020 --> 00:00:23,410
+The idea is very simple.
 
 5
-00:00:18,121 --> 00:00:23,660
+00:00:23,510 --> 00:00:31,155
 Give a vision language model a camera frame and a sentence, such as: go to the farthest pillar.
 
 6
-00:00:23,760 --> 00:00:26,015
+00:00:31,255 --> 00:00:34,280
 A big model in the cloud plans once.
 
 7
-00:00:26,115 --> 00:00:31,969
-A small model on the vehicle picks one move at every step, and a controller turns that move into thrust.
+00:00:34,380 --> 00:00:41,425
+A small model on the vehicle picks one move at every step, and the controller turns that move into thrust.
 
 8
-00:00:33,419 --> 00:00:42,576
-We swapped the screenshot for a real camera source, removed the keypress, and connected the loop to ArduSub, the autopilot real underwater vehicles use.
+00:00:42,875 --> 00:00:55,135
+I swapped the screenshot for a real camera source, removed the keypress, and connected the loop to ArduSub, the autopilot real underwater vehicles use.
 
 9
-00:00:42,676 --> 00:00:45,304
-That exposed faults the paper could not show.
+00:00:55,235 --> 00:00:58,000
+That exposed faults the paper couldn't show.
 
 10
-00:00:45,404 --> 00:00:47,989
+00:00:59,100 --> 00:01:02,140
 Forward thrust went to the vertical thrusters.
 
 11
-00:00:48,089 --> 00:00:52,329
+00:01:02,240 --> 00:01:06,995
 A safety check stopped the vehicle at the surface, so it could never dive.
 
 12
-00:00:52,429 --> 00:00:56,170
+00:01:07,095 --> 00:01:12,455
 And the controller delivered about a sixth of the speed it was asked for.
 
 13
-00:00:57,620 --> 00:01:02,288
+00:01:13,905 --> 00:01:19,990
 Here is the loop running closed. The tank is a toy simulation with drawn frames.
 
 14
-00:01:02,388 --> 00:01:08,931
-The model is real: a 7B vision language model on a Jetson Orin, the computer that rides inside the vehicle.
+00:01:20,090 --> 00:01:26,115
+The model is real: a 7B vision language model on the Jetson Orin,
 
 15
-00:01:09,031 --> 00:01:12,459
-It sees the camera view on the left. It never sees the map.
+00:01:26,215 --> 00:01:28,790
+the computer that rides inside the vehicle.
 
 16
-00:01:12,559 --> 00:01:14,593
-It heads the right way and slows down.
+00:01:28,890 --> 00:01:32,995
+It sees the camera view on the left. It never sees the map.
 
 17
-00:01:14,693 --> 00:01:19,806
-Then it stops in front of the middle pillar, the obstacle, and reports the task complete.
+00:01:33,095 --> 00:01:36,415
+It heads the right way and slows down.
 
 18
-00:01:19,906 --> 00:01:22,826
-The far pillar is still almost five metres away.
+00:01:36,515 --> 00:01:42,515
+Then it stops in front of the middle pillar, the obstacle, and reports the task complete.
 
 19
-00:01:22,926 --> 00:01:25,930
-We ran it three times. It never reached the goal.
+00:01:42,615 --> 00:01:46,525
+The far pillar is still almost five meters away.
 
 20
-00:01:26,030 --> 00:01:30,213
-That is why we built this. The failure is now visible, and repeatable.
+00:01:46,625 --> 00:01:50,715
+I ran it three times. It never reached the goal.
 
 21
-00:01:31,663 --> 00:01:33,921
-Can the model run on the vehicle itself?
+00:01:50,815 --> 00:01:55,555
+That's why I built this. The failure is now visible and repeatable.
 
 22
-00:01:34,021 --> 00:01:41,174
-On a Jetson Orin, the 7B model takes three and a half seconds per decision. The smaller 3B takes one and a half.
+00:01:57,005 --> 00:01:59,450
+Can the model run on the vehicle itself?
 
 23
-00:01:41,274 --> 00:01:48,691
-Over a twenty minute soak, 319 decisions, the timing never drifted and the chip stayed at 64 degrees.
+00:01:59,550 --> 00:02:07,840
+On the Jetson Orin, the 7B model takes three and a half seconds per decision. The smaller 3B takes one and a half.
 
 24
-00:01:48,791 --> 00:01:53,757
-With the network unplugged, the cloud planner fails and the vehicle's own model keeps going.
+00:02:07,940 --> 00:02:16,645
+Over a twenty minute soak, 319 decisions, the timing never drifted and the chip stayed at 64 degrees.
 
 25
-00:01:55,207 --> 00:01:57,944
-We also asked questions the paper did not.
+00:02:16,745 --> 00:02:23,140
+With the network unplugged, the cloud planner fails, and the vehicle's own model keeps going.
 
 26
-00:01:58,044 --> 00:02:01,163
-Without a plan, the model thrashes back and forth.
+00:02:24,590 --> 00:02:27,790
+I also asked questions the paper did not.
 
 27
-00:02:01,263 --> 00:02:05,279
-But a generic plan with no task detail did as well as the real one.
+00:02:27,890 --> 00:02:31,550
+Without a plan, the model thrashes back and forth.
 
 28
-00:02:05,379 --> 00:02:09,932
-A short memory of past moves stops the thrashing. A long one brings it back.
+00:02:31,650 --> 00:02:36,400
+But a generic plan with no task detail did as well as the real one.
 
 29
-00:02:10,032 --> 00:02:12,891
-And the model's own confidence score tells you nothing.
+00:02:36,500 --> 00:02:42,285
+A short memory of past moves stops the thrashing. A long one brings it back.
 
 30
-00:02:14,341 --> 00:02:15,421
-Now the limits.
+00:02:42,385 --> 00:02:45,870
+And the model's own confidence score tells you nothing.
 
 31
-00:02:15,521 --> 00:02:22,213
-Those findings come from drawn frames and eleven decisions. They show the pipeline works. They do not prove the method.
+00:02:47,320 --> 00:02:49,300
+Now, the limits.
 
 32
-00:02:22,313 --> 00:02:24,078
-Nothing here has been in the water.
+00:02:49,400 --> 00:02:58,990
+Those findings come from drawn frames and eleven decisions. They show the pipeline works. They do not prove the method.
 
 33
-00:02:24,178 --> 00:02:29,190
-One run with a real camera turns each of them into a real result, using the same commands.
+00:02:59,090 --> 00:03:01,490
+Nothing here has been in the water.
 
 34
-00:02:30,640 --> 00:02:34,551
-The code, the tests, and the open questions are all public.
+00:03:01,590 --> 00:03:09,205
+One run with a real camera turns each of them into real results, using the same commands.
 
 35
-00:02:34,651 --> 00:02:36,248
-The link is in the description.
+00:03:10,655 --> 00:03:14,865
+The code, the tests, and the open questions are all public.
+
+36
+00:03:14,965 --> 00:03:18,435
+The link is in the description. Thank you.
 
