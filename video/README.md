@@ -30,7 +30,7 @@ python video/make_video.py --trace video/out/ep1/trace.json --voice video/out/vo
 ```
 
 Add `--only SCENE` to re-render one scene, then `--assemble` to join them. The recording is not in the
-repository. One line ("vertical thrusters") was misspoken and replaced with a clone of the narrator's voice.
+repository. One line ("vertical thrusters") was misspoken and comes from a second recording.
 
 ## What the episodes showed
 

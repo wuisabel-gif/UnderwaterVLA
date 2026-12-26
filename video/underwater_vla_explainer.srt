@@ -35,110 +35,110 @@ I swapped the screenshot for a real camera source, removed the keypress, and con
 That exposed faults the paper couldn't show.
 
 10
-00:00:59,100 --> 00:01:02,140
+00:00:59,100 --> 00:01:02,025
 Forward thrust went to the vertical thrusters.
 
 11
-00:01:02,240 --> 00:01:06,995
+00:01:02,125 --> 00:01:06,880
 A safety check stopped the vehicle at the surface, so it could never dive.
 
 12
-00:01:07,095 --> 00:01:12,455
+00:01:06,980 --> 00:01:12,340
 And the controller delivered about a sixth of the speed it was asked for.
 
 13
-00:01:13,905 --> 00:01:19,990
+00:01:13,790 --> 00:01:19,875
 Here is the loop running closed. The tank is a toy simulation with drawn frames.
 
 14
-00:01:20,090 --> 00:01:26,115
+00:01:19,975 --> 00:01:25,000
 The model is real: a 7B vision language model on the Jetson Orin,
 
 15
-00:01:26,215 --> 00:01:28,790
+00:01:26,100 --> 00:01:28,675
 the computer that rides inside the vehicle.
 
 16
-00:01:28,890 --> 00:01:32,995
+00:01:28,775 --> 00:01:32,880
 It sees the camera view on the left. It never sees the map.
 
 17
-00:01:33,095 --> 00:01:36,415
+00:01:32,980 --> 00:01:36,300
 It heads the right way and slows down.
 
 18
-00:01:36,515 --> 00:01:42,515
+00:01:36,400 --> 00:01:42,400
 Then it stops in front of the middle pillar, the obstacle, and reports the task complete.
 
 19
-00:01:42,615 --> 00:01:46,525
+00:01:42,500 --> 00:01:46,410
 The far pillar is still almost five meters away.
 
 20
-00:01:46,625 --> 00:01:50,715
+00:01:46,510 --> 00:01:50,600
 I ran it three times. It never reached the goal.
 
 21
-00:01:50,815 --> 00:01:55,555
+00:01:50,700 --> 00:01:55,440
 That's why I built this. The failure is now visible and repeatable.
 
 22
-00:01:57,005 --> 00:01:59,450
+00:01:56,890 --> 00:01:59,335
 Can the model run on the vehicle itself?
 
 23
-00:01:59,550 --> 00:02:07,840
+00:01:59,435 --> 00:02:07,725
 On the Jetson Orin, the 7B model takes three and a half seconds per decision. The smaller 3B takes one and a half.
 
 24
-00:02:07,940 --> 00:02:16,645
+00:02:07,825 --> 00:02:16,530
 Over a twenty minute soak, 319 decisions, the timing never drifted and the chip stayed at 64 degrees.
 
 25
-00:02:16,745 --> 00:02:23,140
+00:02:16,630 --> 00:02:23,025
 With the network unplugged, the cloud planner fails, and the vehicle's own model keeps going.
 
 26
-00:02:24,590 --> 00:02:27,790
+00:02:24,475 --> 00:02:27,675
 I also asked questions the paper did not.
 
 27
-00:02:27,890 --> 00:02:31,550
+00:02:27,775 --> 00:02:31,435
 Without a plan, the model thrashes back and forth.
 
 28
-00:02:31,650 --> 00:02:36,400
+00:02:31,535 --> 00:02:36,285
 But a generic plan with no task detail did as well as the real one.
 
 29
-00:02:36,500 --> 00:02:42,285
+00:02:36,385 --> 00:02:42,170
 A short memory of past moves stops the thrashing. A long one brings it back.
 
 30
-00:02:42,385 --> 00:02:45,870
+00:02:42,270 --> 00:02:45,755
 And the model's own confidence score tells you nothing.
 
 31
-00:02:47,320 --> 00:02:49,300
+00:02:47,205 --> 00:02:49,185
 Now, the limits.
 
 32
-00:02:49,400 --> 00:02:58,990
+00:02:49,285 --> 00:02:58,875
 Those findings come from drawn frames and eleven decisions. They show the pipeline works. They do not prove the method.
 
 33
-00:02:59,090 --> 00:03:01,490
+00:02:58,975 --> 00:03:01,375
 Nothing here has been in the water.
 
 34
-00:03:01,590 --> 00:03:09,205
+00:03:01,475 --> 00:03:09,090
 One run with a real camera turns each of them into real results, using the same commands.
 
 35
-00:03:10,655 --> 00:03:14,865
+00:03:10,540 --> 00:03:14,750
 The code, the tests, and the open questions are all public.
 
 36
-00:03:14,965 --> 00:03:18,435
+00:03:14,850 --> 00:03:18,320
 The link is in the description. Thank you.
 
