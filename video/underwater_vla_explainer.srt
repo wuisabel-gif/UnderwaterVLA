@@ -1,0 +1,144 @@
+1
+00:00:00,350 --> 00:00:06,540
+This is the code released with a paper on steering an underwater robot with a language model.
+
+2
+00:00:06,640 --> 00:00:15,080
+It takes a screenshot of the desktop, prints every move instead of sending it, and waits for someone to press Enter.
+
+3
+00:00:15,180 --> 00:00:19,570
+Over two months, I turned it into something you can run and test.
+
+4
+00:00:21,020 --> 00:00:23,410
+The idea is very simple.
+
+5
+00:00:23,510 --> 00:00:31,155
+Give a vision language model a camera frame and a sentence, such as: go to the farthest pillar.
+
+6
+00:00:31,255 --> 00:00:34,280
+A big model in the cloud plans once.
+
+7
+00:00:34,380 --> 00:00:41,425
+A small model on the vehicle picks one move at every step, and the controller turns that move into thrust.
+
+8
+00:00:42,875 --> 00:00:55,135
+I swapped the screenshot for a real camera source, removed the keypress, and connected the loop to ArduSub, the autopilot real underwater vehicles use.
+
+9
+00:00:55,235 --> 00:00:59,000
+That exposed faults the paper couldn't show.
+
+10
+00:00:59,100 --> 00:01:02,660
+Forward thrust went to the vertical thrusters.
+
+11
+00:01:02,760 --> 00:01:07,515
+A safety check stopped the vehicle at the surface, so it could never dive.
+
+12
+00:01:07,615 --> 00:01:12,975
+And the controller delivered about a sixth of the speed it was asked for.
+
+13
+00:01:14,425 --> 00:01:20,510
+Here is the loop running closed. The tank is a toy simulation with drawn frames.
+
+14
+00:01:20,610 --> 00:01:26,635
+The model is real: a 7B vision language model on the Jetson Orin,
+
+15
+00:01:26,735 --> 00:01:29,310
+the computer that rides inside the vehicle.
+
+16
+00:01:29,410 --> 00:01:33,515
+It sees the camera view on the left. It never sees the map.
+
+17
+00:01:33,615 --> 00:01:36,935
+It heads the right way and slows down.
+
+18
+00:01:37,035 --> 00:01:43,035
+Then it stops in front of the middle pillar, the obstacle, and reports the task complete.
+
+19
+00:01:43,135 --> 00:01:47,045
+The far pillar is still almost five meters away.
+
+20
+00:01:47,145 --> 00:01:51,235
+I ran it three times. It never reached the goal.
+
+21
+00:01:51,335 --> 00:01:56,075
+That's why I built this. The failure is now visible and repeatable.
+
+22
+00:01:57,525 --> 00:01:59,970
+Can the model run on the vehicle itself?
+
+23
+00:02:00,070 --> 00:02:08,360
+On the Jetson Orin, the 7B model takes three and a half seconds per decision. The smaller 3B takes one and a half.
+
+24
+00:02:08,460 --> 00:02:17,165
+Over a twenty minute soak, 319 decisions, the timing never drifted and the chip stayed at 64 degrees.
+
+25
+00:02:17,265 --> 00:02:23,660
+With the network unplugged, the cloud planner fails, and the vehicle's own model keeps going.
+
+26
+00:02:25,110 --> 00:02:28,310
+I also asked questions the paper did not.
+
+27
+00:02:28,410 --> 00:02:32,070
+Without a plan, the model thrashes back and forth.
+
+28
+00:02:32,170 --> 00:02:36,920
+But a generic plan with no task detail did as well as the real one.
+
+29
+00:02:37,020 --> 00:02:42,805
+A short memory of past moves stops the thrashing. A long one brings it back.
+
+30
+00:02:42,905 --> 00:02:46,390
+And the model's own confidence score tells you nothing.
+
+31
+00:02:47,840 --> 00:02:49,820
+Now, the limits.
+
+32
+00:02:49,920 --> 00:02:59,510
+Those findings come from drawn frames and eleven decisions. They show the pipeline works. They do not prove the method.
+
+33
+00:02:59,610 --> 00:03:02,010
+Nothing here has been in the water.
+
+34
+00:03:02,110 --> 00:03:09,725
+One run with a real camera turns each of them into real results, using the same commands.
+
+35
+00:03:11,175 --> 00:03:15,385
+The code, the tests, and the open questions are all public.
+
+36
+00:03:15,485 --> 00:03:18,955
+The link is in the description. Thank you.
+
