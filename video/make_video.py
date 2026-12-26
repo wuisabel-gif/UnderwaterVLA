@@ -534,7 +534,8 @@ def main(argv=None):
     run(["ffmpeg", "-y", "-i", silent, "-i", audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", a.out])
 
     def ts(x):
-        return "%02d:%02d:%02d,%03d" % (x // 3600, x % 3600 // 60, x % 60, round(x % 1 * 1000) % 1000)
+        ms = round(x * 1000)  # round first, so 25.9996 becomes 26,000 and not 25,000
+        return "%02d:%02d:%02d,%03d" % (ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
     with open(os.path.splitext(a.out)[0] + ".srt", "w", encoding="utf-8") as f:
         for i, (s0, s1, cap) in enumerate(srt, 1):
             f.write(f"{i}\n{ts(s0)} --> {ts(s1)}\n{cap}\n\n")
