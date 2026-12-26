@@ -10,6 +10,7 @@
 | `traces/ep*.json` | The three episodes run on 2026-12-25 with `qwen2.5vl:7b` on a Jetson AGX Orin. `ep1` is the one in the video. |
 | `demo_narration.json` | Narration for the demo scene, written after seeing what the model did. |
 | `cut_voice.py`, `voice_cuts.json` | Cut a raw narration recording into one clean clip per line, dropping retakes. |
+| `make_music.py` | Writes the background tune from scratch with numpy. No samples or third-party music, so nothing to license. |
 | `youtube.md` | Title, description and chapter list for the upload. |
 
 ```bash
@@ -25,11 +26,11 @@ With a recorded voice, captions and scene lengths follow the recording:
 ```bash
 ffmpeg -i recording.m4a -ac 1 -ar 48000 raw48.wav
 python video/cut_voice.py raw48.wav video/voice_cuts.json video/out/voice
-python video/make_video.py --trace video/out/ep1/trace.json --voice video/out/voice/voice.json \
+python video/make_video.py --trace video/out/ep1/trace.json --voice video/out/voice/voice.json --music \
     --out video/out/underwater_vla_explainer.mp4
 ```
 
-Add `--only SCENE` to re-render one scene, then `--assemble` to join them. The recording is not in the
+Add `--only SCENE` to re-render one scene, then `--assemble` to join them. Leave out `--music` for a voice-only cut. The recording is not in the
 repository. One line ("vertical thrusters") was misspoken and comes from a second recording.
 
 ## What the episodes showed

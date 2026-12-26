@@ -16,6 +16,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_music  # noqa: E402
 from tank_sim import Rov, render_fpv, render_map  # noqa: E402
 
 W, H, FPS = 1920, 1080, 30
@@ -23,6 +24,7 @@ BG, PANEL, LINE = (8, 20, 32), (16, 38, 58), (40, 72, 98)
 INK, DIM = (232, 240, 245), (140, 168, 184)
 YEL, TEAL, RED, GRN = (255, 214, 90), (96, 204, 196), (240, 104, 92), (112, 220, 144)
 VOICE, RATE = "Samantha", 172
+MUSIC_DB = -4  # level of the background tune before it is ducked under speech
 
 _fonts = {}
 
@@ -405,6 +407,7 @@ def main(argv=None):
     p.add_argument("--only", help="render only this scene id (for previews)")
     p.add_argument("--voice", help="JSON {scene: [{caption, wav}]} of recorded lines to use instead of `say`; it sets captions and timing")
     p.add_argument("--assemble", action="store_true", help="join scenes already rendered with --only instead of drawing them")
+    p.add_argument("--music", action="store_true", help="put a quiet original tune (make_music.py) under the narration")
     p.add_argument("--stills", help="directory to write one still per scene instead of a video")
     a = p.parse_args(argv)
     work = os.path.join(os.path.dirname(os.path.abspath(a.out)), "work")
@@ -519,6 +522,15 @@ def main(argv=None):
             f.write(f"file '{wav}'\n")
     audio = os.path.join(work, "narration.wav")
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", audio])
+    if a.music:
+        tune, mixed = os.path.join(work, "music.wav"), os.path.join(work, "mixed.wav")
+        make_music.main([str(duration(audio)), tune])
+        # dip the tune where speech lives, then duck it further while someone is talking
+        run(["ffmpeg", "-y", "-i", audio, "-i", tune, "-filter_complex",
+             f"[0:a]asplit[v][key];[1:a]equalizer=f=2000:t=q:w=0.8:g=-5,volume={MUSIC_DB}dB[m];"
+             "[m][key]sidechaincompress=threshold=0.02:ratio=2.5:attack=80:release=900[bed];"
+             "[v][bed]amix=inputs=2:normalize=0,alimiter=limit=0.89:level=0[out]", "-map", "[out]", mixed])
+        audio = mixed
     run(["ffmpeg", "-y", "-i", silent, "-i", audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", a.out])
 
     def ts(x):
